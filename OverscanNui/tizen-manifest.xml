@@ -9,7 +9,7 @@
                   nodisplay="false"
                   launch_mode="single"
                   api-version="9.0">
-    <label>Overscan</label>
+    <label>Opera Freestyle</label>
     <icon>Overscan.png</icon>
     <splash-screens />
   </ui-application>
