@@ -193,3 +193,5 @@ jobs:
             declared DRM privileges `dlopen` fails with "Operation not permitted".
 
 # Trigger Opera-Freestyle branch build after enabling Actions.
+
+# Rebuild Opera Freestyle for the Samsung Freestyle Gen 2 (Tizen 9) branch.
