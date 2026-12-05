@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+#if NET6_0_OR_GREATER
 using System.Text.Json;
+#endif
 
 namespace Overscan
 {
@@ -351,6 +353,7 @@ namespace Overscan
             Set(key, value ? "1" : "0");
         }
 
+#if NET6_0_OR_GREATER
         private sealed class SyncBookmark
         {
             public string Url { get; set; }
@@ -449,6 +452,8 @@ namespace Overscan
 
             Save(fileName, target);
         }
+
+#endif
 
         /// <summary>
         /// The two spellings of one page, reduced to one.
