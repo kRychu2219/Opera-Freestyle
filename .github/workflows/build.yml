@@ -32,7 +32,7 @@ on:
         default: false
   push:
     tags: ['v*']
-    branches: [main]
+    branches: [main, Opera-Freestyle]
     paths: ['src/**', 'Overscan/**', 'Overscan4/**', 'Overscan5/**', 'Overscan6/**', 'OverscanNui/**', 'OverscanProbe/**', 'Directory.Build.props', '.github/workflows/build.yml']
   pull_request:
     paths: ['src/**', 'Overscan/**', 'Overscan4/**', 'Overscan5/**', 'Overscan6/**', 'OverscanNui/**', 'OverscanProbe/**', 'Directory.Build.props']
