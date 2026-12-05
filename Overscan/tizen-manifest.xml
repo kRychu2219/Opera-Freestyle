@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns="http://tizen.org/ns/packages" api-version="8.0" package="org.apps2samsung.overscan" version="0.2.0">
+<manifest xmlns="http://tizen.org/ns/packages" api-version="8.0" package="org.apps2samsung.overscan" version="0.3.0">
   <profile name="tv" />
   <ui-application appid="org.apps2samsung.overscan"
                   exec="Overscan.dll"
@@ -9,7 +9,7 @@
                   nodisplay="false"
                   launch_mode="single"
                   api-version="8.0">
-    <label>Overscan</label>
+    <label>Opera Freestyle</label>
     <icon>Overscan.png</icon>
     <splash-screens />
   </ui-application>

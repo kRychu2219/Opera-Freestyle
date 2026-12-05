@@ -302,7 +302,7 @@ namespace Overscan
             DiagLog.Add("engine UA: " + _engineUserAgent);
 
             _viewportFix = Store.GetBool("viewportFix", false);
-            _hintsWanted = Store.GetBool("hints", true);
+            _hintsWanted = Store.GetBool("hints", false);
 
             // Three states, not two, since issue #79: the start screen, a fixed
             // address, or wherever the last session got to. StartPage owns which.

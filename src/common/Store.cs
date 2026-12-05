@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+#if NET6_0_OR_GREATER
+using System.Text.Json;
+#endif
 
 namespace Overscan
 {
@@ -349,6 +352,108 @@ namespace Overscan
         {
             Set(key, value ? "1" : "0");
         }
+
+#if NET6_0_OR_GREATER
+        private sealed class SyncBookmark
+        {
+            public string Url { get; set; }
+            public string Title { get; set; }
+        }
+
+        private sealed class SyncSnapshot
+        {
+            public int Schema { get; set; }
+            public List<SyncBookmark> Favourites { get; set; }
+            public List<SyncBookmark> History { get; set; }
+            public Dictionary<string, string> Settings { get; set; }
+        }
+
+        /// <summary>Exports browser data for the local Opera Sync service.</summary>
+        public static string ExportSyncJson()
+        {
+            var snapshot = new SyncSnapshot
+            {
+                Schema = 1,
+                Favourites = new List<SyncBookmark>(),
+                History = new List<SyncBookmark>(),
+                Settings = new Dictionary<string, string>(Settings),
+            };
+
+            foreach (Bookmark item in Favourites)
+                snapshot.Favourites.Add(new SyncBookmark { Url = item.Url, Title = item.Title });
+            foreach (Bookmark item in History)
+                snapshot.History.Add(new SyncBookmark { Url = item.Url, Title = item.Title });
+
+            return JsonSerializer.Serialize(snapshot);
+        }
+
+        /// <summary>
+        /// Merges a snapshot without deleting local entries. This makes the first
+        /// sync safe even when one device has data the other does not.
+        /// </summary>
+        public static bool ImportSyncJson(string json)
+        {
+            try
+            {
+                SyncSnapshot snapshot = JsonSerializer.Deserialize<SyncSnapshot>(json);
+                if (snapshot == null || snapshot.Schema != 1)
+                    return false;
+
+                MergeSyncBookmarks(Favourites, snapshot.Favourites, "favourites.tsv", false);
+                MergeSyncBookmarks(History, snapshot.History, "history.tsv", true);
+
+                if (snapshot.Settings != null)
+                {
+                    foreach (KeyValuePair<string, string> pair in snapshot.Settings)
+                    {
+                        if (!string.IsNullOrEmpty(pair.Key))
+                            Settings[pair.Key] = pair.Value ?? string.Empty;
+                    }
+                    SaveSettings();
+                }
+
+                DiagLog.Add("sync: imported snapshot");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                DiagLog.Add("sync: import failed: " + ex.Message);
+                return false;
+            }
+        }
+
+        private static void MergeSyncBookmarks(List<Bookmark> target, List<SyncBookmark> incoming,
+                                               string fileName, bool newestFirst)
+        {
+            if (incoming == null)
+                return;
+
+            foreach (SyncBookmark item in incoming)
+            {
+                if (item == null || string.IsNullOrEmpty(item.Url) ||
+                    IsGenerated(item.Url) || (newestFirst && IsWaypoint(item.Url)))
+                    continue;
+
+                int at = IndexOf(target, item.Url);
+                if (at >= 0)
+                    continue;
+
+                Bookmark bookmark = new Bookmark(item.Url,
+                    string.IsNullOrEmpty(item.Title) ? item.Url : item.Title);
+                if (newestFirst)
+                    target.Add(bookmark);
+                else
+                    target.Add(bookmark);
+            }
+
+            if (newestFirst)
+                while (target.Count > HistoryLimit)
+                    target.RemoveAt(target.Count - 1);
+
+            Save(fileName, target);
+        }
+
+#endif
 
         /// <summary>
         /// The two spellings of one page, reduced to one.
